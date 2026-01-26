@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthView Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="header-content">
+                <h1>💰 WealthView Dashboard</h1>
+                <h3>Your Financial Overview</h3>    
+                <p class="subtitle" id="currentDate"></p>
+            </div>
+            <div class="header-actions">
+                <div class="header-stats">
+                    <div class="quick-stat">
+                        <span class="stat-label">Current Balance</span>
+                        <span class="stat-value" id="currentBalance">₹0.00</span>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button onclick="toggleDarkMode()" class="btn btn-theme" id="themeToggle">
+                        🌙 Dark Mode
+                    </button>
+                    <button onclick="exportToPDF()" class="btn btn-export">
+                        📄 Export PDF
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Column: Transaction Entry -->
+            <div class="card transaction-card">
+                <h2 class="card-title">📝 Add Transaction</h2>
+                
+                <form id="transactionForm" class="transaction-form">
+                    <div class="form-group">
+                        <label for="transactionType">Type</label>
+                        <div class="type-toggle">
+                            <button type="button" class="type-btn active" data-type="expense">
+                                Expense
+                            </button>
+                            <button type="button" class="type-btn" data-type="income">
+                                Income
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" placeholder="e.g., Grocery shopping" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="amount">Amount (₹)</label>
+                            <input type="number" id="amount" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <!-- Expense Categories -->
+                                <optgroup label="Expense Categories" id="expenseCategories">
+                                    <option value="food">🍔 Food & Dining</option>
+                                    <option value="transport">🚗 Transportation</option>
+                                    <option value="shopping">🛍️ Shopping</option>
+                                    <option value="bills">💡 Bills & Utilities</option>
+                                    <option value="entertainment">🎬 Entertainment</option>
+                                    <option value="health">🏥 Healthcare</option>
+                                    <option value="education">📚 Education</option>
+                                    <option value="other">📦 Other</option>
+                                </optgroup>
+                                <!-- Income Categories -->
+                                <optgroup label="Income Categories" id="incomeCategories" style="display:none;">
+                                    <option value="salary">💼 Salary</option>
+                                    <option value="freelance">💻 Freelance</option>
+                                    <option value="investment">📈 Investment</option>
+                                    <option value="gift">🎁 Gift</option>
+                                    <option value="other-income">💰 Other Income</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Transaction</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Summary Stats -->
+            <div class="summary-section">
+                <div class="card stats-card">
+                    <h2 class="card-title">📊 Monthly Summary</h2>
+                    <div class="stats-grid">
+                        <div class="stat-box income-box">
+                            <div class="stat-icon">↗️</div>
+                            <div class="stat-info">
+                                <span class="stat-amount" id="totalIncome">₹0.00</span>
+                                <span class="stat-text">Total Income</span>
+                            </div>
+                        </div>
+                        <div class="stat-box expense-box">
+                            <div class="stat-icon">↘️</div>
+                            <div class="stat-info">
+                                <span class="stat-amount" id="totalExpense">₹0.00</span>
+                                <span class="stat-text">Total Expense</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card budget-card">
+                    <h2 class="card-title">🎯 Budget Tracker</h2>
+                    <div class="budget-input-group">
+                        <input type="number" id="budgetAmount" placeholder="Set monthly budget" min="0">
+                        <button onclick="setBudget()" class="btn btn-secondary">Set Budget</button>
+                    </div>
+                    <div id="budgetDisplay" class="budget-display" style="display:none;">
+                        <div class="budget-info">
+                            <span>Budget: <strong id="budgetValue">₹0</strong></span>
+                            <span>Remaining: <strong id="budgetRemaining">₹0</strong></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="budgetProgress"></div>
+                        </div>
+                        <p class="budget-status" id="budgetStatus"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Breakdown Section -->
+        <div class="card chart-card">
+            <h2 class="card-title">📈 Expense Breakdown by Category</h2>
+            <div class="chart-container" id="categoryChart">
+                <p class="no-data">No expense data yet. Add transactions to see breakdown.</p>
+            </div>
+        </div>
+
+        <!-- Transactions Section -->
+        <div class="card transactions-card">
+            <div class="transactions-header">
+                <h2 class="card-title">📋 Transaction History</h2>
+                <div class="filter-controls">
+                    <select id="filterType" onchange="filterTransactions()">
+                        <option value="all">All Transactions</option>
+                        <option value="income">Income Only</option>
+                        <option value="expense">Expense Only</option>
+                    </select>
+                    <select id="sortBy" onchange="sortTransactions()">
+                        <option value="date-desc">Date (Newest)</option>
+                        <option value="date-asc">Date (Oldest)</option>
+                        <option value="amount-desc">Amount (High to Low)</option>
+                        <option value="amount-asc">Amount (Low to High)</option>
+                    </select>
+                    <button onclick="clearAllTransactions()" class="btn btn-danger">Clear All</button>
+                </div>
+            </div>
+            
+            <div id="transactionsList" class="transactions-list">
+                <div class="no-transactions">
+                    <p>💳 No transactions yet.</p>
+                    <p class="hint">Add your first transaction above to get started!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Export Container (Hidden) -->
+    <div id="pdfContent" style="display: none;">
+        <!-- Content will be dynamically generated -->
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
