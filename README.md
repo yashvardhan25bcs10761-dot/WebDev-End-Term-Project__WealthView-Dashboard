@@ -1,4 +1,4 @@
-# WebDev-End-Term-Project__WealthView-Finance-Dashboard
+# WebDev-End-Term-Project__WealthView-Dashboard
 Financial Dashboard Using HTML, CSS and JavaScript(Vanilla JS)
 
 # 💰 WealthView Dashboard
